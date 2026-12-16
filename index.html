@@ -1104,8 +1104,8 @@
       <div id="presupuestoHero"></div>
       <div class="stat-scroll" id="presupuestoStats"></div>
 
-      <!-- Meta del 94% (2026-12-16, regla de Angel): el presupuesto del año (gastos +
-           ahorro) debe ser como máximo el 94% del sueldo que proyecta con sus liquidaciones. -->
+      <!-- Meta del sueldo, 96% (94% hasta 2.19) (2026-12-16, regla de Angel): el presupuesto del año (gastos +
+           ahorro) debe ser como máximo el 96% del sueldo que proyecta con sus liquidaciones. -->
       <div class="section-title"><span>Meta del sueldo <span class="tag" id="metaSueldoAnioTag"></span></span><button class="link-btn" id="editMetaSueldoBtn">Editar meta</button></div>
       <div class="card" style="padding:14px 16px;" id="metaSueldoCard"></div>
 
@@ -1355,7 +1355,7 @@
     <div class="type-hint">El presupuesto del año (gastos + ahorro) debe ser como máximo este % del sueldo. Los meses con liquidación usan el sueldo real; el resto, el proyectado que escribas acá.</div>
     <form id="metaSueldoForm" novalidate>
       <div class="row2">
-        <div><label>Meta (% del sueldo)</label><input type="text" inputmode="decimal" id="msPct" placeholder="94"></div>
+        <div><label>Meta (% del sueldo)</label><input type="text" inputmode="decimal" id="msPct" placeholder="96"></div>
         <div><label>Líquido por hora extra</label><input type="text" inputmode="numeric" id="msValorHora" placeholder="8.550"></div>
       </div>
       <label>Mes a mes</label>
@@ -1610,7 +1610,7 @@
   // Versión de la app: subirla en CADA cambio de la app (frontend o backend)
   // y anotarla en el "Registro de cambios" de FUNCIONES_APP.md (columna Versión).
   // Se muestra al pie de cada pestaña y en la pantalla de configuración.
-  var APP_VERSION = "2.19";
+  var APP_VERSION = "2.20";
   var APP_VERSION_FECHA = "2026-12-16";
 
   var MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
@@ -1727,7 +1727,7 @@
     deudas: null,
     metas: null,
     saldos: null,
-    metaSueldo: null,     // { anio, meta } — meta del 94% y horas extra (2026-12-16)
+    metaSueldo: null,     // { anio, meta } — meta del sueldo (96%) y horas extra (2026-12-16)
     ahorrosManual: null   // { anio, filas } — filas AHORRO de Manual (2026-12-16)
   };
   var deudaFiltroPersona = "";
@@ -3417,8 +3417,8 @@
     enviar();
   });
 
-  // ====== Meta del sueldo: presupuesto ≤ 94% del sueldo + horas extra (2026-12-16) ======
-  // Regla de Angel: el presupuesto del año (gastos + ahorro) debe ser como máximo el 94%
+  // ====== Meta del sueldo: presupuesto ≤ 96% del sueldo + horas extra (2026-12-16) ======
+  // Regla de Angel: el presupuesto del año (gastos + ahorro) debe ser como máximo el 96%
   // del sueldo que proyecta solo con sus liquidaciones (sin ganancias extra). Sueldo de
   // cada mes: la liquidación si ya está cargada; si no, el proyectado de la meta; si no
   // hay, el de ese mes del año anterior. La meta vive en Script Properties (metaSueldo).
@@ -3466,7 +3466,7 @@
                       (Number(d.ahorroPresupuestoAnual) || 0);
     var meses = sueldoEsperadoMeses(meta);
     var sueldo = meses.reduce(function(a, x){ return a + x.v; }, 0);
-    var pctMeta = Number(meta.pct) || 94;
+    var pctMeta = Number(meta.pct) || 96;
     var pct = pctSeguro(presupuesto, sueldo);
     var tope = sueldo * pctMeta / 100;             // presupuesto máximo para cumplir
     var sueldoNecesario = presupuesto / (pctMeta / 100);
