@@ -1130,11 +1130,6 @@
       <div class="stat-scroll" id="ahorroStats"></div>
       <div class="kpi-note" id="ahorroNote"></div>
 
-      <!-- Ahorros anotados (2026-12-16): filas AHORRO de la hoja Manual del año; tocar
-           una la corrige (mes, monto, detalle) o la borra. -->
-      <div class="section-title"><span>Ahorros anotados <span class="tag" id="ahorrosAnioTag"></span></span><button class="link-btn" id="addAhorroBtn">+ Ahorro</button></div>
-      <div class="card" style="padding:4px 16px;" id="ahorrosList"></div>
-
       <div class="section-title">Ingresos y ahorro <span class="tag" id="ingresosAnioTag"></span></div>
       <div class="card" id="ingresosAhorro"></div>
 
@@ -1615,7 +1610,7 @@
   // Versión de la app: subirla en CADA cambio de la app (frontend o backend)
   // y anotarla en el "Registro de cambios" de FUNCIONES_APP.md (columna Versión).
   // Se muestra al pie de cada pestaña y en la pantalla de configuración.
-  var APP_VERSION = "2.18";
+  var APP_VERSION = "2.19";
   var APP_VERSION_FECHA = "2026-12-16";
 
   var MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
@@ -2816,7 +2811,6 @@
     renderIngresosAhorro();
     renderHistoricoAnios();
     renderLiquidaciones();
-    renderAhorrosManual();
     renderHorasMeta();
   }
 
@@ -3687,34 +3681,52 @@
       state.ahorrosManual = { anio: anio, filas: j.filas };
       renderAhorrosManual();
     }).catch(function(err){
-      $("ahorrosList").innerHTML = '<div class="empty-note">Error cargando ahorros: '+esc(err.message)+'</div>';
+      if(filtroEsAhorro()) $("historialList").innerHTML = '<div class="empty-note">Error cargando ahorros: '+esc(err.message)+'</div>';
     });
   }
 
+  // Desde la 2.19 la lista vive en Historial, con el filtro "Ahorros" (antes estaba en Metas).
+  function filtroEsAhorro(){ return currentView === "viewHistorial" && $("filtroCategoria").value === FILTRO_AHORRO; }
   function renderAhorrosManual(){
-    if(!$("ahorrosList")) return;
-    $("ahorrosAnioTag").textContent = String(state.year);
+    if(!filtroEsAhorro()) return;
+    var cont = $("historialList");
+    var cabecera = '<div class="cat-top" style="padding:10px 0 4px;"><span class="cat-sub">Ahorros anotados de todo '+state.year+'</span>' +
+      '<button class="link-btn" id="addAhorroBtn" type="button">+ Ahorro</button></div>';
     var a = state.ahorrosManual;
     if(!a || a.anio !== state.year){
-      $("ahorrosList").innerHTML = '<div class="empty-note">Cargando ahorros…</div>';
+      $("historialCount").textContent = "";
+      cont.innerHTML = cabecera + '<div class="empty-note">Cargando ahorros…</div>';
+      conectarAddAhorro();
       // Tras guardar algo (apiPost lo deja en null) o cambiar de año, se vuelve a pedir.
-      if(currentView === "viewAhorro" && !ahorrosCargando){ ahorrosCargando = true; loadAhorrosManual().then(function(){ ahorrosCargando = false; }); }
+      if(!ahorrosCargando){ ahorrosCargando = true; loadAhorrosManual().then(function(){ ahorrosCargando = false; }); }
       return;
     }
     // Las filas en $0 sin detalle son relleno de la migración: no se muestran.
+    var q = $("historialBuscar").value.trim().toLowerCase();
     var filas = a.filas.filter(function(f){ return f.valor !== 0 || f.detalle; });
+    if(q) filas = filas.filter(function(f){
+      var digitos = q.replace(/\D/g, "");
+      return (String(f.detalle || "") + " " + MESES_LABEL[MESES.indexOf(f.mes)]).toLowerCase().indexOf(q) !== -1 ||
+        (digitos.length >= 3 && String(Math.abs(f.valor)).indexOf(digitos) !== -1);
+    });
     filas.sort(function(x, y){ return (MESES.indexOf(y.mes) - MESES.indexOf(x.mes)) || (y.fila - x.fila); });
-    if(!filas.length){ $("ahorrosList").innerHTML = '<div class="empty-note">No hay ahorros anotados en '+state.year+'.</div>'; return; }
+    $("historialCount").textContent = filas.length + " ahorros";
+    if(!filas.length){
+      cont.innerHTML = cabecera + '<div class="empty-note">'+(q ? 'Nada coincide con "'+esc(q)+'".' : 'No hay ahorros anotados en '+state.year+'.')+'</div>';
+      conectarAddAhorro();
+      return;
+    }
     var total = filas.reduce(function(s, f){ return s + f.valor; }, 0);
-    $("ahorrosList").innerHTML = filas.map(function(f){
+    cont.innerHTML = cabecera + filas.map(function(f){
       var neg = f.valor < 0;
       return '<div class="cat-row ahorro-row" data-fila="'+f.fila+'"><div class="cat-row-top">' + catIcon("AHORRO") +
         '<div class="cat-row-body"><div class="cat-top"><span class="cat-name">'+MESES_LABEL[MESES.indexOf(f.mes)]+'</span>' +
         '<span class="cat-amount" style="color:'+(neg ? 'var(--red)' : 'var(--green)')+'">'+(neg ? '−' : '')+money.format(Math.abs(f.valor))+'</span></div>' +
         '<div class="cat-top"><span class="cat-sub">'+(f.detalle ? esc(f.detalle) : 'Sin detalle')+'</span><span class="cat-of">✎</span></div>' +
         '</div></div></div>';
-    }).join("") + '<div class="cat-sub" style="padding:10px 0;">Total '+state.year+': <b>'+money.format(total)+'</b> · toca uno para cambiarle el mes, el monto o borrarlo.</div>';
-    document.querySelectorAll("#ahorrosList .ahorro-row").forEach(function(el){
+    }).join("") + '<div class="cat-sub" style="padding:10px 0;">Total '+(q ? 'filtrado' : state.year)+': <b>'+money.format(total)+'</b> · toca uno para cambiarle el mes, el monto o borrarlo.</div>';
+    conectarAddAhorro();
+    document.querySelectorAll("#historialList .ahorro-row").forEach(function(el){
       el.onclick = function(){ openAhorroEdSheet(Number(el.dataset.fila)); };
     });
   }
@@ -3749,7 +3761,10 @@
   }
   $("closeAhorroEdSheet").onclick = closeAhorroEdSheet;
   $("ahorroEdBackdrop").onclick = closeAhorroEdSheet;
-  $("addAhorroBtn").onclick = function(){ openSheet(); setType("AHORRO"); };
+  function conectarAddAhorro(){
+    var b = $("addAhorroBtn");
+    if(b) b.onclick = function(){ openSheet(); setType("AHORRO"); };
+  }
   $("ahorroEdForm").addEventListener("submit", function(e){
     e.preventDefault();
     var f = ahorroEditando; if(!f) return;
@@ -3857,6 +3872,8 @@
 
   // Valor especial del filtro de categoría de Historial (no es una categoría real).
   var FILTRO_COMPARTIDOS = "__COMPARTIDOS__";
+  // Filtro "Ahorros" (2.19): muestra los ahorros anotados del año (hoja Manual), editables.
+  var FILTRO_AHORRO = "__AHORRO__";
 
   function populateFiltros(){
     var movs = state.movimientos || [];
@@ -3868,11 +3885,12 @@
 
     $("filtroCategoria").innerHTML = '<option value="">Todas las categorías</option>' +
       '<option value="'+FILTRO_COMPARTIDOS+'">Solo compartidos con Pablo</option>' +
+      '<option value="'+FILTRO_AHORRO+'">Ahorros (editar)</option>' +
       catsUsadas.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
     $("filtroPersona").innerHTML = '<option value="">Todas las personas</option>' +
       personasUsadas.map(function(p){ return '<option value="'+esc(p)+'">'+esc(p)+'</option>'; }).join("");
 
-    $("filtroCategoria").value = (catsUsadas.indexOf(catActual) !== -1 || catActual === FILTRO_COMPARTIDOS) ? catActual : "";
+    $("filtroCategoria").value = (catsUsadas.indexOf(catActual) !== -1 || catActual === FILTRO_COMPARTIDOS || catActual === FILTRO_AHORRO) ? catActual : "";
     $("filtroPersona").value = personasUsadas.indexOf(personaActual) !== -1 ? personaActual : "";
   }
   $("filtroCategoria").onchange = renderHistorial;
@@ -3918,6 +3936,8 @@
     var filtroCat = $("filtroCategoria").value;
     var filtroPersona = $("filtroPersona").value;
     var q = $("historialBuscar").value.trim().toLowerCase();
+    $("filtroPersona").style.display = filtroCat === FILTRO_AHORRO ? "none" : "";
+    if(filtroCat === FILTRO_AHORRO){ renderAhorrosManual(); return; }
     var compartidas = categoriasCompartidasSet();
     if(filtroCat === FILTRO_COMPARTIDOS) movs = movs.filter(function(m){ return esCompartida(compartidas, m.categoria); });
     else if(filtroCat) movs = movs.filter(function(m){ return m.categoria === filtroCat; });
@@ -3987,7 +4007,7 @@
     // El presupuesto vive por año (2026-09-12): si cambia el año hay que
     // volver a pedirlo, si no queda mostrando el presupuesto del año anterior.
     if(currentView === "viewPresupuesto"){ loadPresupuesto(); loadMetaSueldo(); }
-    if(currentView === "viewAhorro"){ loadMetaSueldo(); loadAhorrosManual(); }
+    if(currentView === "viewAhorro") loadMetaSueldo();
   }
 
   $("prevBtn").onclick = function(){ shiftPeriod(-1); };
@@ -3999,7 +4019,7 @@
     // Ahorros, meta y liquidaciones se vuelven a pedir (pueden haber cambiado en el Sheet).
     state.metaSueldo = null; state.ahorrosManual = null; state.liquidaciones = null;
     if(currentView === "viewPresupuesto") loadMetaSueldo();
-    if(currentView === "viewAhorro"){ loadMetaSueldo(); loadAhorrosManual(); loadLiquidaciones(); }
+    if(currentView === "viewAhorro"){ loadMetaSueldo(); loadLiquidaciones(); }
   };
 
   // Cambiar Mes/Año solo repintaba Resumen (render()): si el usuario estaba en
@@ -4045,7 +4065,7 @@
     if(view === "viewHistorial") loadMovimientos();
     if(view === "viewCompartidos"){ renderCompartidos(); loadDeudas(); }
     if(view === "viewPresupuesto"){ loadPresupuesto(); loadMetaSueldo(); }
-    if(view === "viewAhorro"){ renderAhorro(); loadHistorico(); loadMetas(); loadDeudas(); loadSaldos(); loadLiquidaciones(); loadMetaSueldo(); loadAhorrosManual(); }
+    if(view === "viewAhorro"){ renderAhorro(); loadHistorico(); loadMetas(); loadDeudas(); loadSaldos(); loadLiquidaciones(); loadMetaSueldo(); }
   }
   $("navResumen").onclick = function(){ switchView("viewResumen"); };
   $("navHistorial").onclick = function(){ switchView("viewHistorial"); };
