@@ -519,11 +519,41 @@
   .presu-item span{font-size:10px;color:var(--text-dim);font-weight:700;text-transform:uppercase;text-align:center;}
   .presu-item input{padding:8px 4px;font-size:12.5px;text-align:center;}
   .presu-hint{font-size:11.5px;color:var(--text-dim);margin:4px 2px 0;line-height:1.4;}
+  /* Meta del sueldo y horas extra (2026-12-16) */
+  .ms-grid{display:grid;grid-template-columns:auto 1fr 74px;gap:6px 8px;align-items:center;margin-top:6px;}
+  .ms-grid .ms-h{font-size:10px;color:var(--text-dim);font-weight:700;text-transform:uppercase;}
+  .ms-grid .ms-m{font-size:12.5px;font-weight:700;}
+  .ms-grid input{padding:8px 6px;font-size:13px;text-align:right;}
+  .meta-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .meta-big .n{font-size:30px;font-weight:800;line-height:1;}
+  .meta-big .t{font-size:13px;color:var(--text-dim);font-weight:600;}
+  .meta-track{position:relative;height:12px;border-radius:7px;background:var(--surface-2);margin:12px 0 4px;}
+  .meta-track .f{height:100%;border-radius:7px;}
+  .meta-track .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);border-radius:1px;}
+  .meta-scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-dim);}
+  .meta-rows{margin-top:10px;border-top:1px solid var(--border);}
+  .meta-rows .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .meta-rows .r:last-child{border-bottom:none;}
+  .meta-rows .r span:first-child{color:var(--text-dim);}
+  .meta-rows .r b{font-weight:800;}
+  .meta-tabla{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;}
+  .meta-tabla th{font-size:10px;color:var(--text-dim);text-transform:uppercase;font-weight:700;text-align:right;padding:4px 2px;}
+  .meta-tabla th:first-child,.meta-tabla td:first-child{text-align:left;}
+  .meta-tabla td{text-align:right;padding:6px 2px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;}
+  .meta-tabla tr.now td{font-weight:800;}
+  .meta-tabla tr.tot td{font-weight:800;border-top:2px solid var(--border);}
+  .meta-tabla .dim{color:var(--text-dim);}
+  .horas-curso{display:flex;gap:8px;align-items:center;margin-top:10px;}
+  .horas-curso input{flex:1;padding:8px 10px;}
+  .horas-curso button{padding:8px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:700;}
+  .ahorro-row{cursor:pointer;}
 
   .toast{
     position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);
     background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:600;
     z-index:50;opacity:0;transition:all .3s;box-shadow:0 8px 20px rgba(0,0,0,0.25);max-width:88%;text-align:center;
+    /* 2026-12-16: aun invisible tapaba el centro de los botones de los formularios. */
+    pointer-events:none;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .toast.err{background:var(--red);color:#fff;}
@@ -1074,6 +1104,11 @@
       <div id="presupuestoHero"></div>
       <div class="stat-scroll" id="presupuestoStats"></div>
 
+      <!-- Meta del 94% (2026-12-16, regla de Angel): el presupuesto del año (gastos +
+           ahorro) debe ser como máximo el 94% del sueldo que proyecta con sus liquidaciones. -->
+      <div class="section-title"><span>Meta del sueldo <span class="tag" id="metaSueldoAnioTag"></span></span><button class="link-btn" id="editMetaSueldoBtn">Editar meta</button></div>
+      <div class="card" style="padding:14px 16px;" id="metaSueldoCard"></div>
+
       <div class="section-title">Presupuesto por categoría <span class="tag" id="presupuestoAnioTag"></span> <span class="tag">mayor a menor</span></div>
       <div class="budget-card-grid" id="presupuestoBars"></div>
     </div>
@@ -1095,6 +1130,11 @@
       <div class="stat-scroll" id="ahorroStats"></div>
       <div class="kpi-note" id="ahorroNote"></div>
 
+      <!-- Ahorros anotados (2026-12-16): filas AHORRO de la hoja Manual del año; tocar
+           una la corrige (mes, monto, detalle) o la borra. -->
+      <div class="section-title"><span>Ahorros anotados <span class="tag" id="ahorrosAnioTag"></span></span><button class="link-btn" id="addAhorroBtn">+ Ahorro</button></div>
+      <div class="card" style="padding:4px 16px;" id="ahorrosList"></div>
+
       <div class="section-title">Ingresos y ahorro <span class="tag" id="ingresosAnioTag"></span></div>
       <div class="card" id="ingresosAhorro"></div>
 
@@ -1104,6 +1144,9 @@
 
       <div class="section-title">Sueldos por año</div>
       <div class="card" style="padding:4px 16px;" id="sueldosPorAnio"></div>
+
+      <div class="section-title"><span>Horas extra: meta del año <span class="tag" id="horasMetaAnioTag"></span></span><button class="link-btn" id="editMetaHorasBtn">Editar meta</button></div>
+      <div class="card" style="padding:10px 16px;" id="horasMetaCard"></div>
 
       <div class="section-title"><span>Horas extra y bonos <span class="tag" id="liqAnioTag"></span></span><button class="link-btn" id="addLiqBtn">+ Liquidación</button></div>
       <div class="card" style="padding:10px 16px;" id="liquidacionesCard"></div>
@@ -1282,6 +1325,52 @@
       <div class="presu-hint">Las compras descontadas por liquidación (celular, fruta) regístralas además como gasto.</div>
 
       <button type="submit" class="submit-btn" id="liqSubmitBtn">Guardar liquidación</button>
+    </form>
+  </div>
+
+  <!-- Editar un ahorro (2026-12-16): una fila AHORRO de la hoja Manual. -->
+  <div class="backdrop" id="ahorroEdBackdrop"></div>
+  <div class="sheet" id="ahorroEdSheet">
+    <div class="sheet-handle"></div>
+    <button class="close-x" id="closeAhorroEdSheet">✕</button>
+    <h2>Editar ahorro</h2>
+    <div class="type-hint">Cambia el mes si lo anotaste en el mes equivocado. El total del año se recalcula solo.</div>
+    <form id="ahorroEdForm" novalidate>
+      <div class="row2">
+        <div><label>Mes</label><select id="aeMes"></select></div>
+        <div><label>Año</label><input type="text" inputmode="numeric" id="aeAnio" maxlength="4"></div>
+      </div>
+      <label>Monto ($)</label>
+      <input type="text" inputmode="numeric" id="aeMonto" placeholder="0">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600;"><input type="checkbox" id="aeResta" style="width:auto;margin:0;"> Es una corrección (resta del ahorro)</label>
+      <label>Detalle (opcional)</label>
+      <input type="text" id="aeDetalle" placeholder="Ej: Zesty compra de acciones">
+      <button type="submit" class="submit-btn" id="aeSubmitBtn">Guardar cambios</button>
+      <button type="button" class="delete-btn" id="aeDeleteBtn">Eliminar este ahorro</button>
+    </form>
+  </div>
+
+  <!-- Meta del sueldo (2026-12-16): % máximo del sueldo para el presupuesto, sueldo
+       proyectado y horas extra meta de cada mes. Se guarda en Script Properties. -->
+  <div class="backdrop" id="metaSueldoBackdrop"></div>
+  <div class="sheet" id="metaSueldoSheet">
+    <div class="sheet-handle"></div>
+    <button class="close-x" id="closeMetaSueldoSheet">✕</button>
+    <h2 id="metaSueldoSheetTitle">Meta del sueldo</h2>
+    <div class="type-hint">El presupuesto del año (gastos + ahorro) debe ser como máximo este % del sueldo. Los meses con liquidación usan el sueldo real; el resto, el proyectado que escribas acá.</div>
+    <form id="metaSueldoForm" novalidate>
+      <div class="row2">
+        <div><label>Meta (% del sueldo)</label><input type="text" inputmode="decimal" id="msPct" placeholder="94"></div>
+        <div><label>Líquido por hora extra</label><input type="text" inputmode="numeric" id="msValorHora" placeholder="8.550"></div>
+      </div>
+      <label>Mes a mes</label>
+      <div class="ms-grid" id="msMeses"></div>
+      <div class="presu-total-display" style="margin-top:12px;">
+        <span class="l">Sueldo proyectado del año · horas extra meta</span>
+        <span class="v" id="msTotales">$0</span>
+      </div>
+      <div class="presu-hint">Si dejas un mes en $0 y no tiene liquidación, la app usa el sueldo de ese mes del año anterior.</div>
+      <button type="submit" class="submit-btn" id="msSubmitBtn">Guardar meta</button>
     </form>
   </div>
 
@@ -1526,8 +1615,8 @@
   // Versión de la app: subirla en CADA cambio de la app (frontend o backend)
   // y anotarla en el "Registro de cambios" de FUNCIONES_APP.md (columna Versión).
   // Se muestra al pie de cada pestaña y en la pantalla de configuración.
-  var APP_VERSION = "2.17";
-  var APP_VERSION_FECHA = "2026-11-18";
+  var APP_VERSION = "2.18";
+  var APP_VERSION_FECHA = "2026-12-16";
 
   var MESES = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
   var MESES_LABEL = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -1642,7 +1731,9 @@
     historico: null,
     deudas: null,
     metas: null,
-    saldos: null
+    saldos: null,
+    metaSueldo: null,     // { anio, meta } — meta del 94% y horas extra (2026-12-16)
+    ahorrosManual: null   // { anio, filas } — filas AHORRO de Manual (2026-12-16)
   };
   var deudaFiltroPersona = "";
 
@@ -1667,7 +1758,7 @@
         // Cualquier escritura puede cambiar el histórico (gasto/ahorro/ingresos mes a
         // mes, histórico por año). Se invalida el caché para que el próximo render lo
         // vuelva a pedir en vez de mostrar números viejos.
-        if(json && json.ok){ state.historico = null; movsResumen.clave = ""; }
+        if(json && json.ok){ state.historico = null; movsResumen.clave = ""; state.ahorrosManual = null; }
         return json;
       });
   }
@@ -1778,6 +1869,7 @@
     renderCompartidos();
     renderPresupuestoStats();
     renderPresupuestoBars();
+    renderMetaSueldo();
     renderAhorro();
     renderTendencia();
     // La tendencia necesita el histórico (gasto mes a mes).
@@ -2724,6 +2816,8 @@
     renderIngresosAhorro();
     renderHistoricoAnios();
     renderLiquidaciones();
+    renderAhorrosManual();
+    renderHorasMeta();
   }
 
   // ====== Patrimonio (hoja Saldos) ======
@@ -3185,6 +3279,7 @@
       if(!json.ok) throw new Error(json.error || "Error desconocido");
       state.liquidaciones = json.liquidaciones;
       renderLiquidaciones();
+      renderMetaSueldo(); renderHorasMeta();
     }).catch(function(err){
       $("liquidacionesCard").innerHTML = '<div class="empty-note">Error cargando liquidaciones: '+esc(err.message)+'</div>';
     });
@@ -3327,6 +3422,358 @@
     }
     enviar();
   });
+
+  // ====== Meta del sueldo: presupuesto ≤ 94% del sueldo + horas extra (2026-12-16) ======
+  // Regla de Angel: el presupuesto del año (gastos + ahorro) debe ser como máximo el 94%
+  // del sueldo que proyecta solo con sus liquidaciones (sin ganancias extra). Sueldo de
+  // cada mes: la liquidación si ya está cargada; si no, el proyectado de la meta; si no
+  // hay, el de ese mes del año anterior. La meta vive en Script Properties (metaSueldo).
+  function loadMetaSueldo(){
+    var anio = state.year;
+    var pedidos = [pedirLiquidaciones()];
+    if(!(state.metaSueldo && state.metaSueldo.anio === anio)){
+      pedidos.push(apiGet({ accion: "metaSueldo", anio: anio }).then(okOError).then(function(j){
+        state.metaSueldo = { anio: j.anio, meta: j.meta };
+      }));
+    }
+    return Promise.all(pedidos).then(function(){
+      renderMetaSueldo(); renderHorasMeta();
+    }).catch(function(err){
+      $("metaSueldoCard").innerHTML = '<div class="empty-note">Error cargando la meta: '+esc(err.message)+'</div>';
+      $("horasMetaCard").innerHTML = '<div class="empty-note">Error cargando la meta: '+esc(err.message)+'</div>';
+    });
+  }
+
+  function metaDelAnio(){
+    return (state.metaSueldo && state.metaSueldo.anio === state.year) ? state.metaSueldo.meta : null;
+  }
+  function liqDe(anio, mes){
+    var l = (state.liquidaciones || []).filter(function(x){ return x.anio === anio && x.mes === mes; });
+    return l.length ? l[0] : null;
+  }
+
+  // Sueldo esperado de cada mes del año que se está viendo, con su fuente.
+  function sueldoEsperadoMeses(meta){
+    return MESES.map(function(m, i){
+      var l = liqDe(state.year, m);
+      if(l) return { v: Number(l.sueldo) || 0, fuente: "real" };
+      var p = meta ? Number(meta.sueldoMeses[i]) || 0 : 0;
+      if(p > 0) return { v: p, fuente: "proy" };
+      var ant = liqDe(state.year - 1, m);
+      if(ant) return { v: Number(ant.sueldo) || 0, fuente: "ant" };
+      return { v: 0, fuente: "" };
+    });
+  }
+
+  function datosMetaSueldo(){
+    var d = state.data, meta = metaDelAnio();
+    if(!d || !meta || !state.liquidaciones) return null;
+    var presupuesto = sumaCampo(categoriasGasto(d), "presupuestoAnual", "presupuestoMensual", true) +
+                      (Number(d.ahorroPresupuestoAnual) || 0);
+    var meses = sueldoEsperadoMeses(meta);
+    var sueldo = meses.reduce(function(a, x){ return a + x.v; }, 0);
+    var pctMeta = Number(meta.pct) || 94;
+    var pct = pctSeguro(presupuesto, sueldo);
+    var tope = sueldo * pctMeta / 100;             // presupuesto máximo para cumplir
+    var sueldoNecesario = presupuesto / (pctMeta / 100);
+    var faltaSueldo = Math.max(0, sueldoNecesario - sueldo);
+    var valorHora = Number(meta.valorHora) || 0;
+    return {
+      meta: meta, presupuesto: presupuesto, sueldo: sueldo, meses: meses, pctMeta: pctMeta, pct: pct,
+      tope: tope, margen: sueldo - presupuesto, sobra: tope - presupuesto, faltaSueldo: faltaSueldo,
+      horasFaltan: valorHora > 0 ? Math.ceil(faltaSueldo / valorHora) : 0,
+      reales: meses.filter(function(x){ return x.fuente === "real"; }).length,
+      ant: meses.filter(function(x){ return x.fuente === "ant"; }).length
+    };
+  }
+
+  function renderMetaSueldo(){
+    if(!$("metaSueldoCard")) return;
+    $("metaSueldoAnioTag").textContent = String(state.year);
+    var k = datosMetaSueldo();
+    if(!k){ $("metaSueldoCard").innerHTML = '<div class="empty-note">Cargando meta…</div>'; return; }
+    if(k.sueldo <= 0 || k.presupuesto <= 0){
+      $("metaSueldoCard").innerHTML = '<div class="empty-note">'+(k.sueldo <= 0
+        ? 'Falta el sueldo proyectado de '+state.year+': tócalo en "Editar meta".'
+        : 'Aún no hay presupuesto para '+state.year+'.')+'</div>';
+      return;
+    }
+    var cumple = k.pct <= k.pctMeta + 1e-9;
+    var color = cumple ? "var(--green)" : (k.pct <= 100 ? "var(--amber)" : "var(--red)");
+    var escala = Math.max(110, Math.ceil(k.pct / 10) * 10);   // la barra llega hasta 110% o más
+    var mensaje = cumple
+      ? 'Cumples la meta: te sobran <b>'+money.format(k.sobra)+'</b> de presupuesto antes de llegar al '+k.pctMeta+'%.'
+      : 'Te pasas de la meta por <b>'+money.format(-k.sobra)+'</b>. Para cumplirla: recorta eso del presupuesto, o suma <b>'+
+        money.format(k.faltaSueldo)+'</b> de sueldo'+(k.horasFaltan > 0 ? ' (unas <b>'+k.horasFaltan+' horas extra</b> más, a '+money.format(k.meta.valorHora)+' líquidos cada una)' : '')+'.';
+    var fuente = (k.reales === 0 ? 'todavía sin liquidaciones, todo proyectado'
+        : k.reales + (k.reales === 1 ? ' mes con liquidación' : ' meses con liquidación') + (k.reales < 12 ? ', el resto proyectado' : '')) +
+      (k.ant ? ' ('+k.ant+(k.ant === 1 ? ' mes' : ' meses')+' con el sueldo del año anterior)' : '');
+    var hoy = new Date();
+    var filas = k.meses.map(function(x, i){
+      var cls = (state.year === hoy.getFullYear() && i === hoy.getMonth()) ? ' class="now"' : '';
+      var etiqueta = x.fuente === "real" ? 'liquidación' : (x.fuente === "proy" ? 'proyectado' : (x.fuente === "ant" ? 'año anterior' : '—'));
+      return '<tr'+cls+'><td>'+MESES_LABEL[i]+'</td><td class="dim">'+etiqueta+'</td><td>'+money.format(x.v)+'</td></tr>';
+    }).join("");
+    $("metaSueldoCard").innerHTML =
+      '<div class="meta-big"><span class="n" style="color:'+color+'">'+k.pct.toFixed(1).replace(".", ",")+'%</span>' +
+        '<span class="t">de tu sueldo va al presupuesto · meta '+k.pctMeta+'%</span></div>' +
+      '<div class="meta-track"><div class="f" style="width:'+Math.min(100, k.pct / escala * 100).toFixed(1)+'%;background:'+color+'"></div>' +
+        '<div class="mk" style="left:'+(k.pctMeta / escala * 100).toFixed(1)+'%" title="Meta '+k.pctMeta+'%"></div></div>' +
+      '<div class="meta-scale"><span>0%</span><span>meta '+k.pctMeta+'%</span><span>'+escala+'%</span></div>' +
+      '<div class="meta-rows">' +
+        '<div class="r"><span>Presupuesto '+state.year+' (gastos + ahorro)</span><b>'+money.format(k.presupuesto)+'</b></div>' +
+        '<div class="r"><span>Sueldo esperado '+state.year+'</span><b>'+money.format(k.sueldo)+'</b></div>' +
+        '<div class="r"><span>Presupuesto máximo para el '+k.pctMeta+'%</span><b>'+money.format(k.tope)+'</b></div>' +
+        '<div class="r"><span>Margen libre (sueldo − presupuesto)</span><b style="color:'+(k.margen >= 0 ? 'var(--green)' : 'var(--red)')+'">'+(k.margen < 0 ? '−' : '')+money.format(Math.abs(k.margen))+'</b></div>' +
+      '</div>' +
+      '<div class="kpi-note" style="margin:10px 0 0;">'+mensaje+'</div>' +
+      '<div class="cat-sub" style="margin-top:8px;">Sueldo: '+fuente+'. Sin ganancias extra.</div>' +
+      '<details style="margin-top:8px;"><summary class="cat-sub" style="cursor:pointer;">Ver sueldo mes a mes</summary>' +
+        '<table class="meta-tabla"><tr><th>Mes</th><th>Fuente</th><th>Sueldo</th></tr>'+filas+
+        '<tr class="tot"><td>Año</td><td></td><td>'+money.format(k.sueldo)+'</td></tr></table></details>';
+  }
+
+  // Horas extra hechas vs meta, mes a mes (Metas). Las del mes en curso (sin liquidación
+  // todavía) se anotan a mano y se guardan con la meta (horasEnCurso).
+  function renderHorasMeta(){
+    if(!$("horasMetaCard")) return;
+    $("horasMetaAnioTag").textContent = String(state.year);
+    var meta = metaDelAnio();
+    if(!meta || !state.liquidaciones){ $("horasMetaCard").innerHTML = '<div class="empty-note">Cargando…</div>'; return; }
+    var hoy = new Date();
+    var esAnioActual = state.year === hoy.getFullYear();
+    var mesCurso = MESES[hoy.getMonth()];
+    var metaTotal = meta.horasMeses.reduce(function(a, h){ return a + (Number(h) || 0); }, 0);
+    var hechas = 0, metaAcum = 0, hechasAcum = 0, ultimoConDato = -1;
+    var filas = MESES.map(function(m, i){
+      var l = liqDe(state.year, m);
+      var h = null, nota = "";
+      if(l){ h = Number(l.horasExtrasHoras) || 0; }
+      else if(meta.horasEnCurso && meta.horasEnCurso.mes === m && esAnioActual && m === mesCurso){ h = Number(meta.horasEnCurso.horas) || 0; nota = "*"; }
+      var mh = Number(meta.horasMeses[i]) || 0;
+      if(h !== null){ hechas += h; ultimoConDato = i; }
+      return { i: i, h: h, mh: mh, nota: nota };
+    });
+    filas.forEach(function(f){ if(f.i <= ultimoConDato){ metaAcum += f.mh; hechasAcum += (f.h || 0); } });
+    var dif = hechasAcum - metaAcum;
+    var pctAnio = pctSeguro(hechas, metaTotal);
+    var cumple = metaTotal > 0 && hechas >= metaTotal;
+
+    var cabeza;
+    if(metaTotal > 0){
+      cabeza = '<div class="meta-big"><span class="n" style="color:'+(cumple ? 'var(--green)' : 'var(--accent)')+'">'+horasFmt(hechas)+' h</span>' +
+          '<span class="t">de '+horasFmt(metaTotal)+' h meta '+state.year+' · '+pctAnio.toFixed(0)+'%</span></div>' +
+        '<div class="meta-track"><div class="f" style="width:'+Math.min(100, pctAnio).toFixed(1)+'%;background:'+(cumple ? 'var(--green)' : 'var(--mint)')+'"></div></div>' +
+        '<div class="cat-sub" style="margin-top:6px;">'+(cumple
+          ? '¡Meta del año cumplida!'
+          : (ultimoConDato >= 0
+            ? 'A '+MESES_LABEL[ultimoConDato].toLowerCase()+' la meta pedía '+horasFmt(metaAcum)+' h y llevas '+horasFmt(hechasAcum)+' h: '+
+              (dif >= 0 ? '<b style="color:var(--green)">vas '+horasFmt(dif)+' h adelante</b>' : '<b style="color:var(--red)">vas '+horasFmt(-dif)+' h atrás</b>')+
+              '. Te faltan <b>'+horasFmt(Math.max(0, metaTotal - hechas))+' h</b> para el año.'
+            : 'Todavía no hay horas registradas en '+state.year+'.'))+'</div>';
+    } else {
+      cabeza = '<div class="meta-big"><span class="n">'+horasFmt(hechas)+' h</span><span class="t">extra en '+state.year+' · sin meta (tócala en "Editar meta")</span></div>';
+    }
+
+    // Sin meta (ej. 2026) la tabla queda en Mes · Hechas · Acumulado.
+    var conMeta = metaTotal > 0;
+    var tabla = '<table class="meta-tabla"><tr><th>Mes</th><th>Hechas</th>'+(conMeta ? '<th>Meta</th>' : '')+'<th>Acumulado</th></tr>';
+    var acH = 0, acM = 0;
+    filas.forEach(function(f){
+      acM += f.mh;
+      if(f.h !== null) acH += f.h;
+      var cls = (esAnioActual && f.i === hoy.getMonth()) ? ' class="now"' : '';
+      var acum = f.i <= ultimoConDato
+        ? horasFmt(acH) + (conMeta ? ' <span class="dim">/ '+horasFmt(acM)+'</span>' : '')
+        : (conMeta ? '<span class="dim">'+horasFmt(acM)+'</span>' : '<span class="dim">—</span>');
+      tabla += '<tr'+cls+'><td>'+MESES_LABEL[f.i]+'</td>' +
+        '<td>'+(f.h === null ? '<span class="dim">—</span>' : horasFmt(f.h)+f.nota)+'</td>' +
+        (conMeta ? '<td class="dim">'+horasFmt(f.mh)+'</td>' : '') +
+        '<td>'+acum+'</td></tr>';
+    });
+    tabla += '<tr class="tot"><td>Año</td><td>'+horasFmt(hechas)+'</td>'+(conMeta ? '<td>'+horasFmt(metaTotal)+'</td>' : '')+'<td></td></tr></table>';
+
+    var curso = '';
+    if(esAnioActual && !liqDe(state.year, mesCurso)){
+      var hc = (meta.horasEnCurso && meta.horasEnCurso.mes === mesCurso) ? meta.horasEnCurso.horas : '';
+      curso = '<div class="cat-sub" style="margin-top:10px;">¿Cuántas horas extra llevas en '+MESES_LABEL[hoy.getMonth()].toLowerCase()+'? (hasta que llegue la liquidación)</div>' +
+        '<div class="horas-curso"><input type="text" inputmode="decimal" id="horasCursoInput" placeholder="0" value="'+esc(String(hc).replace(".", ","))+'"><button type="button" id="horasCursoBtn">Guardar</button></div>';
+    }
+    $("horasMetaCard").innerHTML = cabeza + tabla +
+      '<div class="cat-sub" style="margin-top:6px;">Hechas = horas de cada liquidación'+(filas.some(function(f){ return f.nota; }) ? ' (* = mes en curso, anotadas a mano)' : '')+'. Acumulado = '+(conMeta ? 'hechas / meta' : 'hechas')+' hasta ese mes.</div>' + curso;
+    if($("horasCursoBtn")) $("horasCursoBtn").onclick = guardarHorasEnCurso;
+  }
+
+  function enviarMetaSueldo(meta, btn){
+    var body = { accion: "guardarMetaSueldo", anio: state.year, pct: meta.pct, valorHora: meta.valorHora,
+      sueldoMeses: meta.sueldoMeses, horasMeses: meta.horasMeses, horasEnCurso: meta.horasEnCurso || null };
+    if(btn) btn.disabled = true;
+    return apiPost(body).then(okOError).then(function(j){
+      state.metaSueldo = { anio: j.anio, meta: j.meta };
+      renderMetaSueldo(); renderHorasMeta();
+      return j;
+    }).finally(function(){ if(btn) btn.disabled = false; });
+  }
+
+  function guardarHorasEnCurso(){
+    var meta = metaDelAnio(); if(!meta) return;
+    var h = parseFloat(String($("horasCursoInput").value || "0").replace(",", ".")) || 0;
+    if(h < 0){ showToast("Horas inválidas", "err"); return; }
+    var copia = JSON.parse(JSON.stringify(meta));
+    copia.horasEnCurso = { mes: MESES[new Date().getMonth()], horas: h };
+    enviarMetaSueldo(copia, $("horasCursoBtn")).then(function(){
+      showToast("Horas de este mes guardadas ✓", "ok");
+    }).catch(function(err){ showToast("Error: " + err.message, "err"); });
+  }
+
+  function openMetaSueldoSheet(){
+    var meta = metaDelAnio();
+    if(!meta){ showToast("La meta todavía está cargando", "err"); return; }
+    $("metaSueldoSheetTitle").textContent = "Meta del sueldo " + state.year;
+    $("msPct").value = String(meta.pct).replace(".", ",");
+    $("msValorHora").value = formatMiles(meta.valorHora);
+    $("msMeses").innerHTML = '<span class="ms-h">Mes</span><span class="ms-h" style="text-align:right">Sueldo proyectado</span><span class="ms-h" style="text-align:right">Horas meta</span>' +
+      MESES.map(function(m, i){
+        var l = liqDe(state.year, m);
+        return '<span class="ms-m">'+MESES_LABEL[i].slice(0,3)+(l ? ' ✓' : '')+'</span>' +
+          '<input type="text" inputmode="numeric" class="ms-sueldo" value="'+formatMiles(meta.sueldoMeses[i])+'" placeholder="0">' +
+          '<input type="text" inputmode="decimal" class="ms-horas" value="'+String(meta.horasMeses[i] || 0).replace(".", ",")+'" placeholder="0">';
+      }).join("");
+    document.querySelectorAll("#msMeses .ms-sueldo").forEach(function(inp){ attachMilesInput(inp); inp.addEventListener("input", totalesMetaSueldo); });
+    document.querySelectorAll("#msMeses .ms-horas").forEach(function(inp){ inp.addEventListener("input", totalesMetaSueldo); });
+    totalesMetaSueldo();
+    $("metaSueldoBackdrop").classList.add("show");
+    $("metaSueldoSheet").classList.add("show");
+  }
+  function leerHoras(v){ return parseFloat(String(v || "0").replace(",", ".")) || 0; }
+  function totalesMetaSueldo(){
+    var s = 0, h = 0;
+    document.querySelectorAll("#msMeses .ms-sueldo").forEach(function(inp){ s += parseMiles(inp.value); });
+    document.querySelectorAll("#msMeses .ms-horas").forEach(function(inp){ h += leerHoras(inp.value); });
+    $("msTotales").textContent = money.format(s) + " · " + horasFmt(h) + " h";
+  }
+  function closeMetaSueldoSheet(){
+    $("metaSueldoBackdrop").classList.remove("show");
+    $("metaSueldoSheet").classList.remove("show");
+  }
+  attachMilesInput($("msValorHora"));
+  $("editMetaSueldoBtn").onclick = openMetaSueldoSheet;
+  $("editMetaHorasBtn").onclick = openMetaSueldoSheet;
+  $("closeMetaSueldoSheet").onclick = closeMetaSueldoSheet;
+  $("metaSueldoBackdrop").onclick = closeMetaSueldoSheet;
+  $("metaSueldoForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var meta = metaDelAnio(); if(!meta) return;
+    var pct = leerHoras($("msPct").value);
+    if(!(pct >= 50 && pct <= 150)){ showToast("La meta debe estar entre 50% y 150%", "err"); return; }
+    var copia = JSON.parse(JSON.stringify(meta));
+    copia.pct = pct;
+    copia.valorHora = parseMiles($("msValorHora").value);
+    copia.sueldoMeses = []; copia.horasMeses = [];
+    document.querySelectorAll("#msMeses .ms-sueldo").forEach(function(inp){ copia.sueldoMeses.push(parseMiles(inp.value)); });
+    document.querySelectorAll("#msMeses .ms-horas").forEach(function(inp){ copia.horasMeses.push(leerHoras(inp.value)); });
+    enviarMetaSueldo(copia, $("msSubmitBtn")).then(function(){
+      showToast("Meta de " + state.year + " guardada ✓", "ok");
+      closeMetaSueldoSheet();
+    }).catch(function(err){ showToast("Error: " + err.message, "err"); });
+  });
+
+  // ====== Ahorros anotados (hoja Manual), editables (2026-12-16) ======
+  var ahorrosCargando = false;
+  function loadAhorrosManual(){
+    var anio = state.year;
+    if(state.ahorrosManual && state.ahorrosManual.anio === anio){ renderAhorrosManual(); return Promise.resolve(); }
+    return apiGet({ accion: "manual", concepto: "AHORRO", anio: anio }).then(okOError).then(function(j){
+      state.ahorrosManual = { anio: anio, filas: j.filas };
+      renderAhorrosManual();
+    }).catch(function(err){
+      $("ahorrosList").innerHTML = '<div class="empty-note">Error cargando ahorros: '+esc(err.message)+'</div>';
+    });
+  }
+
+  function renderAhorrosManual(){
+    if(!$("ahorrosList")) return;
+    $("ahorrosAnioTag").textContent = String(state.year);
+    var a = state.ahorrosManual;
+    if(!a || a.anio !== state.year){
+      $("ahorrosList").innerHTML = '<div class="empty-note">Cargando ahorros…</div>';
+      // Tras guardar algo (apiPost lo deja en null) o cambiar de año, se vuelve a pedir.
+      if(currentView === "viewAhorro" && !ahorrosCargando){ ahorrosCargando = true; loadAhorrosManual().then(function(){ ahorrosCargando = false; }); }
+      return;
+    }
+    // Las filas en $0 sin detalle son relleno de la migración: no se muestran.
+    var filas = a.filas.filter(function(f){ return f.valor !== 0 || f.detalle; });
+    filas.sort(function(x, y){ return (MESES.indexOf(y.mes) - MESES.indexOf(x.mes)) || (y.fila - x.fila); });
+    if(!filas.length){ $("ahorrosList").innerHTML = '<div class="empty-note">No hay ahorros anotados en '+state.year+'.</div>'; return; }
+    var total = filas.reduce(function(s, f){ return s + f.valor; }, 0);
+    $("ahorrosList").innerHTML = filas.map(function(f){
+      var neg = f.valor < 0;
+      return '<div class="cat-row ahorro-row" data-fila="'+f.fila+'"><div class="cat-row-top">' + catIcon("AHORRO") +
+        '<div class="cat-row-body"><div class="cat-top"><span class="cat-name">'+MESES_LABEL[MESES.indexOf(f.mes)]+'</span>' +
+        '<span class="cat-amount" style="color:'+(neg ? 'var(--red)' : 'var(--green)')+'">'+(neg ? '−' : '')+money.format(Math.abs(f.valor))+'</span></div>' +
+        '<div class="cat-top"><span class="cat-sub">'+(f.detalle ? esc(f.detalle) : 'Sin detalle')+'</span><span class="cat-of">✎</span></div>' +
+        '</div></div></div>';
+    }).join("") + '<div class="cat-sub" style="padding:10px 0;">Total '+state.year+': <b>'+money.format(total)+'</b> · toca uno para cambiarle el mes, el monto o borrarlo.</div>';
+    document.querySelectorAll("#ahorrosList .ahorro-row").forEach(function(el){
+      el.onclick = function(){ openAhorroEdSheet(Number(el.dataset.fila)); };
+    });
+  }
+
+  var ahorroEditando = null;
+  $("aeMes").innerHTML = MESES.map(function(m, i){ return '<option value="'+m+'">'+MESES_LABEL[i]+'</option>'; }).join("");
+  attachMilesInput($("aeMonto"));
+  function openAhorroEdSheet(fila){
+    var f = (state.ahorrosManual.filas || []).filter(function(x){ return x.fila === fila; })[0];
+    if(!f) return;
+    ahorroEditando = f;
+    $("aeMes").value = f.mes;
+    $("aeAnio").value = String(f.anio);
+    $("aeMonto").value = formatMiles(Math.abs(f.valor));
+    $("aeResta").checked = f.valor < 0;
+    $("aeDetalle").value = f.detalle || "";
+    $("ahorroEdBackdrop").classList.add("show");
+    $("ahorroEdSheet").classList.add("show");
+  }
+  function closeAhorroEdSheet(){
+    $("ahorroEdBackdrop").classList.remove("show");
+    $("ahorroEdSheet").classList.remove("show");
+    ahorroEditando = null;
+  }
+  function trasCambioAhorro(msg){
+    showToast(msg, "ok");
+    closeAhorroEdSheet();
+    state.ahorrosManual = null;
+    loadAhorrosManual();
+    loadData(true);
+    loadHistorico();
+  }
+  $("closeAhorroEdSheet").onclick = closeAhorroEdSheet;
+  $("ahorroEdBackdrop").onclick = closeAhorroEdSheet;
+  $("addAhorroBtn").onclick = function(){ openSheet(); setType("AHORRO"); };
+  $("ahorroEdForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var f = ahorroEditando; if(!f) return;
+    var anio = parseInt($("aeAnio").value, 10);
+    if(!anio || anio < 2000 || anio > 2100){ showToast("Año inválido", "err"); return; }
+    var monto = parseMiles($("aeMonto").value);
+    if(monto <= 0){ showToast("El monto tiene que ser mayor a 0", "err"); return; }
+    var btn = $("aeSubmitBtn"); btn.disabled = true;
+    apiPost({ accion: "editarManual", fila: f.fila, concepto: "AHORRO", valorAnterior: f.valor,
+      anio: anio, mes: $("aeMes").value, valor: $("aeResta").checked ? -monto : monto, detalle: $("aeDetalle").value.trim() })
+      .then(okOError).then(function(){
+        trasCambioAhorro("Ahorro actualizado ✓ · " + MESES_LABEL[MESES.indexOf($("aeMes").value)] + " " + anio);
+      }).catch(function(err){ showToast("Error: " + err.message, "err"); })
+      .finally(function(){ btn.disabled = false; });
+  });
+  $("aeDeleteBtn").onclick = function(){
+    var f = ahorroEditando; if(!f) return;
+    if(!confirm("¿Eliminar el ahorro de " + money.format(f.valor) + " de " + MESES_LABEL[MESES.indexOf(f.mes)] + " " + f.anio + "?")) return;
+    var btn = $("aeDeleteBtn"); btn.disabled = true;
+    apiPost({ accion: "eliminarManual", fila: f.fila, concepto: "AHORRO", valorAnterior: f.valor })
+      .then(okOError).then(function(){ trasCambioAhorro("Ahorro eliminado ✓"); })
+      .catch(function(err){ showToast("Error: " + err.message, "err"); })
+      .finally(function(){ btn.disabled = false; });
+  };
 
   function loadHistorico(){
     if(state.historico) return Promise.resolve();
@@ -3539,7 +3986,8 @@
     if(currentView === "viewHistorial") loadMovimientos();
     // El presupuesto vive por año (2026-09-12): si cambia el año hay que
     // volver a pedirlo, si no queda mostrando el presupuesto del año anterior.
-    if(currentView === "viewPresupuesto") loadPresupuesto();
+    if(currentView === "viewPresupuesto"){ loadPresupuesto(); loadMetaSueldo(); }
+    if(currentView === "viewAhorro"){ loadMetaSueldo(); loadAhorrosManual(); }
   }
 
   $("prevBtn").onclick = function(){ shiftPeriod(-1); };
@@ -3548,6 +3996,10 @@
     loadData(true);
     if(currentView === "viewHistorial") loadMovimientos();
     if(currentView === "viewPresupuesto") loadPresupuesto();
+    // Ahorros, meta y liquidaciones se vuelven a pedir (pueden haber cambiado en el Sheet).
+    state.metaSueldo = null; state.ahorrosManual = null; state.liquidaciones = null;
+    if(currentView === "viewPresupuesto") loadMetaSueldo();
+    if(currentView === "viewAhorro"){ loadMetaSueldo(); loadAhorrosManual(); loadLiquidaciones(); }
   };
 
   // Cambiar Mes/Año solo repintaba Resumen (render()): si el usuario estaba en
@@ -3592,8 +4044,8 @@
     document.querySelector('[data-view="'+view+'"]').classList.add("active");
     if(view === "viewHistorial") loadMovimientos();
     if(view === "viewCompartidos"){ renderCompartidos(); loadDeudas(); }
-    if(view === "viewPresupuesto") loadPresupuesto();
-    if(view === "viewAhorro"){ renderAhorro(); loadHistorico(); loadMetas(); loadDeudas(); loadSaldos(); loadLiquidaciones(); }
+    if(view === "viewPresupuesto"){ loadPresupuesto(); loadMetaSueldo(); }
+    if(view === "viewAhorro"){ renderAhorro(); loadHistorico(); loadMetas(); loadDeudas(); loadSaldos(); loadLiquidaciones(); loadMetaSueldo(); loadAhorrosManual(); }
   }
   $("navResumen").onclick = function(){ switchView("viewResumen"); };
   $("navHistorial").onclick = function(){ switchView("viewHistorial"); };
